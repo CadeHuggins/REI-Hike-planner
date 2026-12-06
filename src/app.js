@@ -6,18 +6,18 @@ const { authRouter } = require('./auth');
 const { authenticatedView } = require('./authenticated-view');
 const { validateSessionSecret } = require('./config');
 const { createDashboard } = require('./dashboard');
-const { browserHeaders, requireHttps, sameOriginWrite } = require('./security');
+const { browserHeaders, requireHttps, renderIngress, sameOriginWrite } = require('./security');
 const { SQLiteSessionStore, SESSION_MAX_AGE } = require('./session-store');
 const { tripRouter } = require('./trips');
 
-function createApp({ db, sessionSecret, production = false, trustProxy = 'loopback' }) {
+function createApp({ db, sessionSecret, production = false, trustProxy = 'loopback', renderHostname }) {
   validateSessionSecret(sessionSecret);
 
   const app = express();
   const cookieName = production ? '__Host-rei.sid' : 'rei.sid';
   const cookieOptions = { httpOnly: true, sameSite: 'strict', secure: production, path: '/' };
 
-  if (production) app.set('trust proxy', trustProxy);
+  if (production) app.set('trust proxy', renderHostname ? 1 : trustProxy);
   app.use(browserHeaders(production));
 
   app.get('/health', (_request, response) => {
@@ -25,7 +25,10 @@ function createApp({ db, sessionSecret, production = false, trustProxy = 'loopba
     response.json({ status: 'ok' });
   });
 
-  if (production) app.use(requireHttps);
+  if (production) {
+    if (renderHostname) app.use(renderIngress(renderHostname));
+    app.use(requireHttps);
+  }
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
   const api = express.Router();

@@ -78,6 +78,26 @@ Login allows 10 attempts per client IP per 15 minutes. Registration allows 5 per
 
 Before opening public access, verify registration, login persistence, logout, and protected routes at the actual HTTPS hostname. Confirm the Node port is private, proxy headers are overwritten, and the SQLite data survives a restart.
 
+### Render Free classroom demonstration
+
+Create a **Free Node Web Service** from `main`. Use build command `npm ci --omit=dev`, start command `node src/server.js`, and health check path `/health`. Use the assigned HTTPS `onrender.com` URL.
+
+| Render environment variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `NODE_VERSION` | `24.21.0` |
+| `HOST` | `0.0.0.0` |
+| `PORT` | `10000` (Render's default) |
+| `TRUST_PROXY` | `render` |
+| `DATABASE_PATH` | `/tmp/rei-hike-planner/planner.sqlite` |
+| `SESSION_SECRET` | A unique random value generated as shown above |
+
+Render supplies `RENDER`, `RENDER_SERVICE_TYPE`, and `RENDER_EXTERNAL_HOSTNAME`. Leave those values managed by Render. This mode is for **Free** web services, whose listener isn't directly reachable from the public internet and can't receive private-network traffic. It is limited to the assigned hostname. Review the ingress boundary before moving to a paid plan or using a custom domain. [Render web services](https://render.com/docs/web-services) · [Free service limits](https://render.com/docs/free) · [Render environment variables](https://render.com/docs/environment-variables)
+
+Render redirects public HTTP, terminates TLS, and supplies `X-Forwarded-Proto`. The app requires the exact value `https` and one valid `CF-Connecting-IP`. Render documents that Cloudflare overwrites that client-IP header. The app discards the incoming forwarded IP chain and replaces it with that single address before Express trusts the immediate proxy. It discards forwarded host metadata and checks the request Host against the assigned hostname. Secure cookies, same-origin checks, and client IP rate limits still apply. [Render HTTPS forwarding](https://render.com/tutorials/web-service-vs-static-site/web-services) · [Render client IP header guidance](https://render.com/articles/host-pocketbase-on-render)
+
+After publishing, check the assigned URL, test sign-in and a same-origin write, and verify that public HTTP redirects to HTTPS. A healthy `/health` response alone does not prove the browser routes are receiving valid proxy metadata. SQLite, sessions, and rate-limit counters reset when the Free instance loses its local state. Use synthetic demonstration data. [Render free storage behavior](https://render.com/docs/free)
+
 ## Testing
 
 Run `npm test` or `npm.cmd test` on Windows PowerShell. No session secret or local user database is needed for the tests. The suite checks registration and sessions, trip ownership and CRUD, database cascading deletes, gear and packing progress, expense calculations, recommendations, protected navigation, and trip imagery.

@@ -30,7 +30,16 @@ function loadConfig(env = process.env) {
     throw new Error('DATABASE_PATH must be outside the public directory.');
   }
   if (production && (!env.DATABASE_PATH || !path.isAbsolute(databasePath))) {
-    throw new Error('Set DATABASE_PATH to an absolute SQLite file path on a persistent volume in production.');
+    throw new Error('Set DATABASE_PATH to an absolute SQLite file path in production.');
+  }
+
+  if (env.TRUST_PROXY === 'render') {
+    const renderHostname = env.RENDER_EXTERNAL_HOSTNAME;
+    if (!production || env.RENDER !== 'true' || env.RENDER_SERVICE_TYPE !== 'web' ||
+        !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.onrender\.com$/.test(renderHostname ?? '')) {
+      throw new Error('TRUST_PROXY=render requires a production Render web service with its assigned onrender.com hostname.');
+    }
+    return { production, sessionSecret, host, port, databasePath, renderHostname };
   }
 
   let trustProxy = false;

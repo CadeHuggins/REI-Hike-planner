@@ -1,5 +1,6 @@
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+const { isIP } = require('node:net');
 
 function browserHeaders(production) {
   return helmet({
@@ -22,6 +23,23 @@ function requireHttps(request, response, next) {
   if (request.secure) return next();
   response.set('Cache-Control', 'no-store');
   response.status(400).json({ error: 'HTTPS is required.' });
+}
+
+function renderIngress(hostname) {
+  return (request, response, next) => {
+    const clientIp = request.get('CF-Connecting-IP');
+    const host = request.get('Host')?.toLowerCase();
+    if ((host !== hostname && host !== `${hostname}:443`) ||
+        request.get('X-Forwarded-Proto') !== 'https' || !clientIp || clientIp.includes('%') || !isIP(clientIp)) {
+      response.set('Cache-Control', 'no-store');
+      return response.status(400).json({ error: 'Invalid Render ingress request.' });
+    }
+    // Render's edge overwrites CF-Connecting-IP, while X-Forwarded-For can include caller-supplied entries.
+    request.headers['x-forwarded-for'] = clientIp;
+    delete request.headers['x-forwarded-host'];
+    delete request.headers.forwarded;
+    next();
+  };
 }
 
 function sameOriginWrite(request, response, next) {
@@ -48,4 +66,4 @@ function authLimit(limit, windowMs, action) {
   });
 }
 
-module.exports = { browserHeaders, requireHttps, sameOriginWrite, authLimit };
+module.exports = { browserHeaders, requireHttps, renderIngress, sameOriginWrite, authLimit };

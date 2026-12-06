@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
+const http = require('node:http');
 const path = require('node:path');
 const { test } = require('node:test');
 const { createApp } = require('../src/app');
@@ -24,10 +25,20 @@ async function setup(context, options) {
   const origin = `http://127.0.0.1:${server.address().port}`;
 
   function request(route, { method = 'GET', headers, body } = {}) {
-    return fetch(origin + route, {
-      method,
-      headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
-      body: JSON.stringify(body)
+    // Use Node HTTP so tests can send an explicit Host to the local upstream.
+    return new Promise((resolve, reject) => {
+      const client = http.request(origin + route, {
+        method, headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers }
+      }, (response) => {
+        const chunks = [];
+        response.on('data', (chunk) => chunks.push(chunk));
+        response.on('error', reject);
+        response.on('end', () => resolve(new Response(response.statusCode === 204 ? null : Buffer.concat(chunks), {
+          status: response.statusCode, headers: response.headers
+        })));
+      });
+      client.on('error', reject);
+      client.end(JSON.stringify(body));
     });
   }
   return { db, request, origin };
@@ -152,4 +163,71 @@ test('production requires a runtime secret, private absolute database path, and 
   assert.equal(local.trustProxy, false);
   assert.equal(local.host, '127.0.0.1');
   assert.equal(local.port, 3000);
+});
+
+test('Render proxy mode requires explicit opt-in on a production Render web service', () => {
+  const env = {
+    NODE_ENV: 'production', SESSION_SECRET: sessionSecret(), DATABASE_PATH: path.resolve('data', 'render-test.sqlite'),
+    TRUST_PROXY: 'render', RENDER: 'true', RENDER_SERVICE_TYPE: 'web',
+    RENDER_EXTERNAL_HOSTNAME: 'classroom-demo.onrender.com'
+  };
+  assert.equal(loadConfig(env).renderHostname, env.RENDER_EXTERNAL_HOSTNAME);
+  for (const override of [
+    { NODE_ENV: 'development' }, { RENDER: undefined }, { RENDER_SERVICE_TYPE: 'pserv' },
+    { RENDER_EXTERNAL_HOSTNAME: 'example.com' }, { RENDER_EXTERNAL_HOSTNAME: 'demo.onrender.com:443' }
+  ]) {
+    assert.throws(() => loadConfig({ ...env, ...override }), /requires a production Render web service/);
+  }
+  assert.equal(loadConfig({ ...env, TRUST_PROXY: 'loopback' }).renderHostname, undefined);
+});
+
+test('Render mode rejects incomplete or ambiguous ingress and spoofed write origins', async (context) => {
+  const hostname = 'classroom-demo.onrender.com';
+  const { request } = await setup(context, { production: true, renderHostname: hostname });
+  const ingress = { Host: hostname, 'X-Forwarded-Proto': 'https', 'CF-Connecting-IP': '198.51.100.10' };
+  assert.equal((await request('/health')).status, 200);
+  for (const spoofed of [
+    { Host: 'other.example', 'X-Forwarded-Host': hostname },
+    { 'X-Forwarded-Proto': 'http' }, { 'X-Forwarded-Proto': 'https, http' },
+    { 'CF-Connecting-IP': '' }, { 'CF-Connecting-IP': '198.51.100.10, 192.0.2.7' },
+    { 'CF-Connecting-IP': 'fe80::1%eth0' }
+  ]) {
+    const response = await request('/api/auth/register', {
+      method: 'POST', headers: { ...ingress, ...spoofed }, body: credentials
+    });
+    assert.equal(response.status, 400, JSON.stringify(spoofed));
+    assert.equal(response.headers.get('set-cookie'), null);
+  }
+  const crossOrigin = await request('/api/auth/register', {
+    method: 'POST', headers: { ...ingress, Origin: 'https://other.example', 'X-Forwarded-Host': 'other.example' }, body: credentials
+  });
+  assert.equal(crossOrigin.status, 403);
+  const signedIn = await request('/api/auth/register', {
+    method: 'POST', headers: { ...ingress, Origin: `https://${hostname}` }, body: credentials
+  });
+  assert.equal(signedIn.status, 201);
+  const cookie = signedIn.headers.get('set-cookie');
+  assert.match(cookie, /^__Host-rei\.sid=/);
+  for (const flag of ['Secure', 'HttpOnly', 'SameSite=Strict']) assert.ok(cookie.includes(flag));
+  assert.equal((await request('/api/auth/me', { headers: { ...ingress, Cookie: cookie.split(';')[0] } })).status, 200);
+});
+
+test('spoofed forwarded address chains cannot bypass Render login limits', async (context) => {
+  const hostname = 'classroom-demo.onrender.com';
+  const { request } = await setup(context, { production: true, renderHostname: hostname });
+  function attempt(client, claimed) {
+    return request('/api/auth/login', {
+      method: 'POST',
+      headers: {
+        Host: hostname, 'X-Forwarded-Proto': 'https', 'CF-Connecting-IP': client,
+        'X-Forwarded-For': claimed, Forwarded: `for=${claimed}`
+      },
+      body: {}
+    });
+  }
+  for (let i = 1; i <= 10; i++) {
+    assert.equal((await attempt('198.51.100.10', `192.0.2.${i}`)).status, 400);
+  }
+  assert.equal((await attempt('198.51.100.10', '192.0.2.99')).status, 429);
+  assert.equal((await attempt('198.51.100.20', '192.0.2.99')).status, 400);
 });
