@@ -1,0 +1,43 @@
+flowchart TD
+    Home["Landing · /"]
+    Login["Log in · /login"]
+    Register["Register · /register"]
+    Dashboard["Dashboard · /dashboard"]
+    All["All trips · /trips"]
+    New["New trip · /trips/new"]
+    Detail["Trip details · /trips/:id"]
+    Edit["Edit trip · /trips/:id/edit"]
+    Delete["Delete confirmation"]
+    Logout["Log out in shared header"]
+    Guard{"Valid session?"}
+    subgraph Tabs["Trip details · tabs switch in place"]
+        Overview["Overview · default"]
+        Gear["Gear Checklist"]
+        Budget["Budget"]
+        Rec["Recommendations"]
+    end
+    Home --> Login
+    Home --> Register
+    Home -->|"Signed-in dashboard link"| Dashboard
+    Login -->|"Successful sign-in"| Dashboard
+    Register -->|"Account created"| Dashboard
+    Guard -->|"Guest requests a protected page"| Login
+    Guard -->|"Signed in"| Requested["Requested protected page"]
+    Dashboard <-->|"Shared navigation"| All
+    Dashboard --> New
+    All --> New
+    Dashboard -->|"Upcoming trip card"| Detail
+    All -->|"Any saved trip"| Detail
+    New -->|"Save"| Detail
+    Detail --> Edit
+    Edit -->|"Save or cancel"| Detail
+    Detail --> Delete
+    Delete -->|"Confirm"| All
+    Delete -->|"Cancel"| Detail
+    Detail --> Overview & Gear & Budget & Rec
+    Dashboard --- Logout
+    All --- Logout
+    New --- Logout
+    Detail --- Logout
+    Edit --- Logout
+    Logout --> Home

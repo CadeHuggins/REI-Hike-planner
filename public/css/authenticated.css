@@ -1,0 +1,82 @@
+.authenticated-page {
+  --dashboard-ink: #f5f2e9;
+  --dashboard-sage: #ceddbb;
+  --dashboard-muted: #d4ddce;
+  --dashboard-border: rgb(206 221 187 / 28%);
+  color: var(--dashboard-ink);
+  background: #243e32;
+  isolation: isolate;
+}
+
+.authenticated-page::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--scenic-photo, none) center / cover no-repeat,
+    #243e32 url('/images/forest-trail.jpg') center / cover no-repeat;
+}
+
+.authenticated-page .site-header,
+.authenticated-page .site-footer {
+  background: #192e25;
+  border-color: var(--dashboard-border);
+}
+
+.authenticated-page .site-footer {
+  margin-top: auto;
+}
+
+.authenticated-page .brand-mark {
+  background: var(--dashboard-sage);
+  color: #243e32;
+}
+
+.authenticated-page .nav-actions .text-link {
+  color: var(--dashboard-sage);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.authenticated-page .nav-actions [aria-current],
+.authenticated-page .nav-actions .text-link:hover {
+  text-decoration: underline;
+}
+
+.authenticated-page .button-outline {
+  color: var(--dashboard-ink);
+  border-color: var(--dashboard-border);
+}
+
+.authenticated-page .header-account {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dashboard-muted);
+  font-size: .9rem;
+}
+
+.header-error:empty { display: none; }
+.header-error { padding-block: 0 .6rem; color: #ffcbc1; }
+
+.authenticated-page .glass-panel {
+  position: relative;
+  isolation: isolate;
+  width: min(calc(100% - 3rem), 1100px);
+  flex: 0 0 auto;
+  margin-block: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 1.2rem;
+  background: rgb(26 48 37 / 85%);
+  backdrop-filter: blur(9px);
+  box-shadow: 0 0 24px 6px rgb(26 48 37 / 45%), 0 20px 50px rgb(10 22 14 / 32%);
+}
+
+@media (max-width: 44rem) {
+  .authenticated-page .glass-panel { width: calc(100% - 2rem); }
+  .authenticated-page .header-inner { flex-wrap: wrap; }
+  .authenticated-page .nav-actions { flex-wrap: wrap; gap: .45rem .9rem; }
+  .authenticated-page .header-account { max-width: min(8rem, 32vw); }
+}

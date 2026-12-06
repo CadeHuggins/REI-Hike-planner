@@ -1,0 +1,18 @@
+flowchart LR
+    User["User browser"]
+    Repo["GitHub repository<br/>source, lockfile, documentation"]
+    Ops["Operator or CI<br/>npm ci, npm test"]
+    Secret["Host secret configuration<br/>SESSION_SECRET"]
+    subgraph Host["Proposed single application host"]
+        Proxy["HTTPS reverse proxy<br/>TLS, rate limits, security headers"]
+        App["Node.js 24 service<br/>Express + bundled frontend"]
+        Volume[("Persistent private volume<br/>SQLite data and sessions")]
+    end
+    Backup[("Private backup storage<br/>SQLite-consistent backups")]
+    User <-->|"HTTPS"| Proxy
+    Proxy <-->|"Private HTTP and trusted forwarded protocol"| App
+    Repo --> Ops
+    Ops -->|"Publish tested build when approved"| App
+    Secret --> App
+    App <-->|"DATABASE_PATH"| Volume
+    Volume --> Backup

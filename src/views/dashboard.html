@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243E32">
+  <title>Dashboard | REI Hike Planner</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/authenticated.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body class="authenticated-page dashboard-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- authenticated:header -->
+  <main id="main" class="shell glass-panel dashboard">
+    <section class="dashboard-heading">
+      <div>
+        <h1 data-welcome>Your dashboard</h1>
+        <p class="intro">Keep track of your upcoming adventures.</p>
+      </div>
+      <div class="trip-action">
+        <a class="button new-trip" href="/trips/new"><span aria-hidden="true">+</span> New Trip</a>
+      </div>
+    </section>
+    <p class="form-error" role="alert" data-error></p>
+    <dl class="summary-grid">
+      <div class="summary-card">
+        <dt><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 18 7-11 4 6 3-4 6 9H2Z"/><path d="m7 10 2 2 2-2"/></svg></span> Upcoming trips</dt>
+        <dd data-stat="trips"><!-- dashboard:tripCount --></dd>
+        <dd class="stat-detail">Scheduled or in progress</dd>
+      </div>
+      <div class="summary-card">
+        <dt><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V5a3 3 0 0 1 6 0v1M5 12h14m-9 4h4"/></svg></span> Gear packed</dt>
+        <dd data-stat="gear"><!-- dashboard:gearProgress --></dd>
+        <dd class="stat-detail"><!-- dashboard:gearDetails --></dd>
+      </div>
+      <div class="summary-card">
+        <dt><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h13m3 7h-6v4h6"/></svg></span> Trip budgets</dt>
+        <dd data-stat="budgets"><!-- dashboard:budgets --></dd>
+        <dd data-stat="expenses" class="stat-detail"><!-- dashboard:expenses --></dd>
+      </div>
+    </dl>
+    <section class="upcoming" aria-labelledby="upcoming-title">
+      <div class="upcoming-heading">
+        <h2 id="upcoming-title">Upcoming trips</h2>
+        <a class="text-link" href="/trips">View all trips</a>
+      </div>
+      <!-- dashboard:trips -->
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner"><a class="brand" href="/" aria-label="REI Hike Planner home"><span class="brand-mark" aria-hidden="true">▲</span><span>REI Hike Planner</span></a>
+      <p>Unofficial student project. Independent of REI.</p>
+    </div>
+  </footer>
+</body>
+</html>

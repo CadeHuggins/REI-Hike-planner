@@ -1,0 +1,45 @@
+erDiagram
+    USERS ||--o{ TRIPS : owns
+    USERS ||--o{ SESSIONS : holds
+    TRIPS ||--o{ GEAR_ITEMS : contains
+    TRIPS ||--o{ EXPENSES : contains
+
+    USERS {
+        INTEGER id PK
+        TEXT name
+        TEXT email UK "Case-insensitive uniqueness"
+        TEXT password_hash
+        TEXT created_at
+    }
+    SESSIONS {
+        TEXT id PK
+        INTEGER user_id FK
+        INTEGER expires_at "Unix milliseconds"
+    }
+    TRIPS {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT name
+        TEXT destination
+        TEXT start_date "YYYY-MM-DD"
+        TEXT end_date "YYYY-MM-DD"
+        TEXT trip_type
+        TEXT description
+        INTEGER budget "USD cents"
+        TEXT created_at
+    }
+    GEAR_ITEMS {
+        INTEGER id PK
+        INTEGER trip_id FK
+        TEXT name
+        INTEGER packed "0 or 1"
+        TEXT created_at
+    }
+    EXPENSES {
+        INTEGER id PK
+        INTEGER trip_id FK
+        TEXT category
+        TEXT description
+        INTEGER amount "USD cents"
+        TEXT created_at
+    }

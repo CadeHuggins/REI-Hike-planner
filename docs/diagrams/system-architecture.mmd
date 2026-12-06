@@ -1,0 +1,23 @@
+flowchart LR
+    Browser["Browser<br/>HTML, CSS, vanilla JavaScript"]
+    Express["Node.js 24 + Express<br/>src/server.js and src/app.js"]
+    Static["Public files<br/>landing page, JS, CSS, images"]
+    Pages["Page handlers<br/>protected views and server-rendered dashboard"]
+    Cookie["express-session<br/>signed session cookie"]
+    Auth["Authentication API<br/>validation and salted scrypt"]
+    Trips["Trip API<br/>trip, gear and expense operations"]
+    Rules["Rule-based recommendations<br/>saved trip type"]
+    Store["SQLite session store"]
+    DB[("SQLite file<br/>users, sessions, trips, gear_items, expenses")]
+    Browser <-->|"Same-origin HTML, assets and JSON"| Express
+    Express --> Static
+    Express --> Pages
+    Express --> Cookie
+    Express --> Auth
+    Express --> Trips
+    Cookie --> Store
+    Store --> DB
+    Pages -->|"Account and dashboard queries"| DB
+    Auth --> DB
+    Trips -->|"Owner-scoped prepared SQL"| DB
+    Trips --> Rules

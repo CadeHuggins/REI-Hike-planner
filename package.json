@@ -1,0 +1,29 @@
+{
+  "name": "rei-hike-planner",
+  "version": "0.1.0",
+  "description": "Unofficial university project for planning outdoor adventures",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file-if-exists=.env src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CadeHuggins/REI-Hike-planner.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/CadeHuggins/REI-Hike-planner/issues"
+  },
+  "homepage": "https://github.com/CadeHuggins/REI-Hike-planner#readme",
+  "engines": {
+    "node": "24.x"
+  },
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0"
+  }
+}

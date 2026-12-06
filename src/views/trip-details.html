@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243E32">
+  <title>Trip details | REI Hike Planner</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/authenticated.css">
+  <link rel="stylesheet" href="/css/trips.css">
+  <script type="module" src="/js/trip-details.js"></script>
+</head>
+<body class="authenticated-page trips-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- authenticated:header -->
+  <main id="main" class="shell glass-panel trip-page-content">
+    <a class="text-link back-link" href="/trips">← All trips</a>
+    <p class="form-error" role="alert" tabindex="-1" data-error></p>
+    <noscript><p>Enable JavaScript to view this trip.</p></noscript>
+    <article class="trip-panel detail-panel" data-trip hidden>
+      <div class="detail-body">
+        <p class="trip-type" data-trip-type></p>
+        <h1 data-title>Trip details</h1>
+        <dl class="detail-grid">
+          <div><dt>Destination</dt><dd data-destination></dd></div>
+          <div><dt>Trip dates</dt><dd data-dates></dd></div>
+        </dl>
+        <div class="trip-actions trip-heading-actions">
+          <a class="button" data-edit>Edit trip</a>
+          <button class="button button-outline danger-action" type="button" data-delete>Delete trip</button>
+        </div>
+        <div class="trip-tabs" role="tablist" aria-label="Trip planner">
+          <button type="button" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview">Overview</button>
+          <button type="button" id="tab-gear" role="tab" aria-selected="false" aria-controls="panel-gear" tabindex="-1">Gear Checklist</button>
+          <button type="button" id="tab-budget" role="tab" aria-selected="false" aria-controls="panel-budget" tabindex="-1">Budget</button>
+          <button type="button" id="tab-recommendations" role="tab" aria-selected="false" aria-controls="panel-recommendations" tabindex="-1">Recommendations</button>
+        </div>
+        <section class="trip-overview" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+          <div class="detail-description">
+            <h2>Description</h2>
+            <p data-description>No description yet.</p>
+          </div>
+          <dl class="overview-metrics">
+            <div><dt>Trip duration</dt><dd data-duration>—</dd></div>
+            <div><dt>Packing progress</dt><dd data-overview-packing>—</dd></div>
+            <div><dt>Planned budget</dt><dd data-budget>—</dd></div>
+            <div><dt>Estimated expenses</dt><dd data-overview-expenses>—</dd></div>
+            <div><dt>Remaining budget</dt><dd data-overview-remaining>—</dd></div>
+          </dl>
+        </section>
+        <section class="gear-checklist" id="panel-gear" role="tabpanel" aria-labelledby="tab-gear" tabindex="0" hidden>
+          <h2 id="gear-heading">Gear checklist</h2>
+          <p class="form-error" role="alert" tabindex="-1" data-gear-error></p>
+          <div data-gear-content hidden>
+            <div class="gear-summary" role="status" aria-atomic="true">
+              <span data-gear-counts>0 of 0 items packed</span>
+              <strong data-gear-percent>0%</strong>
+            </div>
+            <progress data-gear-progress aria-label="Packing progress" value="0" max="100"></progress>
+            <form class="gear-add" method="post" data-gear-add>
+              <div class="field">
+                <label for="gear-name">Equipment name</label>
+                <input id="gear-name" name="name" required maxlength="100">
+              </div>
+              <button class="button" type="submit">Add Item</button>
+            </form>
+            <p class="gear-empty" data-gear-empty hidden>No equipment yet. Add an item to start your packing list.</p>
+            <ul class="gear-list" data-gear-list aria-label="Equipment"></ul>
+          </div>
+          <template data-gear-row>
+            <li class="gear-row">
+              <div class="gear-row-main">
+                <label class="gear-check"><input type="checkbox" data-packed><span data-name></span></label>
+                <div class="gear-actions">
+                  <button class="button button-small button-outline" type="button" data-gear-edit>Edit</button>
+                  <button class="button button-small button-outline danger-action" type="button" data-gear-delete>Delete</button>
+                </div>
+              </div>
+              <form class="gear-edit" method="post" hidden>
+                <label class="field">Equipment name<input name="name" required maxlength="100"></label>
+                <div class="gear-actions">
+                  <button class="button button-small" type="submit">Save</button>
+                  <button class="button button-small button-outline" type="button" data-gear-cancel>Cancel</button>
+                </div>
+              </form>
+            </li>
+          </template>
+        </section>
+        <section class="gear-recommendations" id="panel-recommendations" role="tabpanel" aria-labelledby="tab-recommendations" tabindex="0" hidden>
+          <div class="recommendations-heading">
+            <h2 id="recommendations-heading">Recommended gear</h2>
+            <button class="button button-small" type="button" data-recommend-add-all hidden>Add All Recommended Gear</button>
+          </div>
+          <p class="field-hint">This is a starting point for planning, not a complete packing list or a safety guarantee. Consider the weather, terrain, your experience, and current trip conditions.</p>
+          <p class="form-error" role="alert" tabindex="-1" data-recommend-error></p>
+          <p class="field-hint" data-recommend-status role="status"></p>
+          <p class="recommendation-profile" data-recommend-profile hidden></p>
+          <ul class="recommendation-grid" data-recommend-list aria-label="Gear recommendations"></ul>
+          <template data-recommend-card>
+            <li class="recommendation-card">
+              <span class="feature-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path></path></svg></span>
+              <h3></h3>
+              <p></p>
+              <button class="button button-small button-outline" type="button">Add to Checklist</button>
+            </li>
+          </template>
+        </section>
+        <section class="budget-section" id="panel-budget" role="tabpanel" aria-labelledby="tab-budget" tabindex="0" hidden>
+          <h2 id="budget-heading">Trip budget</h2>
+          <p class="form-error" role="alert" tabindex="-1" data-expense-error></p>
+          <div data-budget-content hidden>
+            <dl class="budget-totals">
+              <div><dt>Planned budget</dt><dd data-planned></dd></div>
+              <div><dt>Estimated expenses</dt><dd data-spent></dd></div>
+              <div><dt>Remaining budget</dt><dd data-remaining></dd></div>
+            </dl>
+            <div class="budget-usage" role="status" aria-atomic="true">
+              <p data-budget-usage></p>
+              <p class="budget-warning" data-budget-warning hidden></p>
+            </div>
+            <progress data-budget-progress aria-label="Budget usage" max="100" value="0"></progress>
+            <h3>Expenses by category</h3>
+            <dl class="budget-breakdown" data-budget-breakdown></dl>
+            <h3>Expense list</h3>
+            <p class="field-hint" data-expense-empty hidden>No expenses added yet.</p>
+            <ul class="expense-list" data-expense-list aria-label="Trip expenses"></ul>
+            <form class="expense-form" method="post" data-expense-form>
+              <h3 data-expense-form-title>Add an expense</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="expense-category">Category</label>
+                  <select name="category" id="expense-category" required>
+                    <option value="">Choose a category</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="expense-amount">Amount (USD)</label>
+                  <input name="amount" id="expense-amount" inputmode="decimal" required maxlength="14"
+                    pattern="[0-9]{1,7}(\.[0-9]{1,6})?" aria-describedby="expense-amount-hint">
+                  <p class="field-hint" id="expense-amount-hint">Rounded to the nearest cent.</p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="expense-description">Description</label>
+                <input name="description" id="expense-description" required maxlength="200">
+              </div>
+              <div class="trip-actions">
+                <button class="button" type="submit" data-expense-save>Add expense</button>
+                <button class="button button-outline" type="button" data-expense-cancel hidden>Cancel edit</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </article>
+    <dialog class="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <h2 id="delete-title">Delete this trip?</h2>
+      <p id="delete-description">This permanently deletes the trip and any gear items and expenses attached to it.</p>
+      <p class="form-error" role="alert" tabindex="-1" data-delete-error></p>
+      <div class="trip-actions">
+        <form method="dialog"><button class="button button-outline" type="submit" autofocus>Cancel</button></form>
+        <button class="button danger-button" type="button" data-confirm-delete>Delete trip</button>
+      </div>
+    </dialog>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><p>Unofficial student project. Independent of REI.</p></div></footer>
+</body>
+</html>

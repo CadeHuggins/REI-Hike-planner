@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243E32">
+  <title>All trips | REI Hike Planner</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/authenticated.css">
+  <link rel="stylesheet" href="/css/trips.css">
+  <script type="module" src="/js/trips.js"></script>
+</head>
+<body class="authenticated-page trips-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- authenticated:header -->
+  <main id="main" class="shell glass-panel trip-page-content">
+    <a class="text-link back-link" href="/dashboard">← Dashboard</a>
+    <section class="trip-index" aria-labelledby="trip-title">
+      <div class="trip-index-heading">
+        <h1 id="trip-title">All trips</h1>
+        <a class="button" href="/trips/new">+ New Trip</a>
+      </div>
+      <p class="form-error" role="alert" tabindex="-1" data-error></p>
+      <p class="trip-panel" data-empty hidden>No saved trips yet. Create a trip to start planning.</p>
+      <ul class="trip-list" data-trips hidden></ul>
+      <noscript><p>Enable JavaScript to view your saved trips.</p></noscript>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><p>Unofficial student project. Independent of REI.</p></div></footer>
+</body>
+</html>

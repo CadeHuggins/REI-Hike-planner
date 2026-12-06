@@ -1,0 +1,23 @@
+# Dependencies and local tools
+node_modules/
+/Microsoft/Windows/PowerShell/
+npm-debug.log*
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Local database and session data
+/data/
+/sessions/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Test output
+coverage/

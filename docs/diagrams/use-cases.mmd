@@ -1,0 +1,22 @@
+flowchart LR
+    Visitor["Visitor"]
+    Hiker["Signed-in hiker"]
+    subgraph App["REI Hike Planner"]
+        SignIn(["US-01 · Register and sign in"])
+        Create(["US-02 · Create trips"])
+        View(["US-03 · View saved trips"])
+        Checklist(["US-04 · Manage gear checklist"])
+        Pack(["US-05 · Pack gear and track progress"])
+        Budget(["US-06 · Manage expenses and compare budget"])
+        Manage(["US-07 · Edit or delete trips"])
+        Recommend(["US-08 · View gear suggestions and add them"])
+    end
+    Visitor --> SignIn
+    Hiker --> Create
+    Hiker --> View
+    Hiker --> Checklist
+    Hiker --> Pack
+    Hiker --> Budget
+    Hiker --> Manage
+    Hiker --> Recommend
+    Recommend -.->|"Save suggested equipment"| Checklist

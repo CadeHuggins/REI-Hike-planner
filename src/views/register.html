@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243E32">
+  <title>Create an account | REI Hike Planner</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/auth-form.js"></script>
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="/" aria-label="REI Hike Planner home"><span class="brand-mark" aria-hidden="true">▲</span><span>REI Hike Planner</span></a>
+    <a class="text-link" href="/login">Log in</a>
+  </div></header>
+  <main id="main" class="auth-layout shell">
+    <div class="auth-photo" aria-hidden="true"></div>
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <h1 id="auth-title">Create your account</h1>
+      <p class="intro">Start planning your next trip.</p>
+      <form data-auth="register" method="post">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" maxlength="128" minlength="15" aria-describedby="password-hint" required>
+        <p class="field-hint" id="password-hint">Use at least 15 characters.</p>
+        <p class="form-error" data-error role="alert"></p>
+        <button class="button" type="submit" disabled>Create account</button>
+        <noscript><p>Enable JavaScript to submit this form.</p></noscript>
+      </form>
+      <p class="auth-switch">Already have an account? <a class="text-link" href="/login">Log in</a></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner"><a class="brand" href="/" aria-label="REI Hike Planner home"><span class="brand-mark" aria-hidden="true">▲</span><span>REI Hike Planner</span></a>
+      <p>Unofficial student project. Independent of REI.</p>
+    </div>
+  </footer>
+</body>
+</html>
