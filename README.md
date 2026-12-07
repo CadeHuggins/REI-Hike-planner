@@ -121,3 +121,13 @@ All images are original AI-generated assets created with OpenAI ImageGen for thi
 | `mountain-trail.jpg` | Day Hike trips |
 | `forest-camp.jpg` | Camping trips |
 | `alpine-summits.jpg` | Mountaineering trips |
+demonstration data may reset.
+
+## Final Project Deliverables
+
+- [Live REI Hike Planner Website](https://rei-hike-planner.onrender.com/)
+- [Final PowerPoint Presentation](docs/REI_Hike_Planner_Final_Presentation.pptx)
+- [Screen Recording Demonstration](docs/REI_Hike_Planner_Demo.mp4)
+- [GitHub Repository](https://github.com/CadeHuggins/REI-Hike-planner)
+
+The application is deployed using Render's free web hosting service for classroom demonstration purposes. The free hosting environment uses temporary SQLite storage, so demonstration data may reset.
